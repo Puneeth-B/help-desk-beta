@@ -1,0 +1,72 @@
+/* ==========================================================================
+   ENDFIELD × MARATHON — CENTRALIZED DESIGN TOKENS
+   Dark Tactical Base (#0D0E11) | Hazard Yellow (#F5E027) | Acid Lime (#CCFF00)
+   ========================================================================== */
+
+:root {
+  /* Surfaces (Matte Industrial Dark Tactical) */
+  --surface-base: #0D0E11;
+  --surface-panel: #15171C;
+  --surface-elevated: #1C1F26;
+  --surface-inset: #090A0D;
+  --surface-rail: #101217;
+
+  /* Ink & Hierarchy */
+  --ink-primary: #F5F5F2;
+  --ink-secondary: #B8BDC7;
+  --ink-muted: #7C8494;
+  --ink-inverse: #0D0E11;
+
+  /* Hairlines & Swiss Grid Borders */
+  --hairline-subtle: rgba(245, 245, 242, 0.08);
+  --hairline-default: rgba(245, 245, 242, 0.14);
+  --hairline-strong: rgba(245, 245, 242, 0.28);
+  --grid-line: rgba(245, 245, 242, 0.032);
+  --grid-dot: rgba(245, 224, 39, 0.14);
+
+  /* High-Contrast Accents (10% Budget) */
+  --accent-hazard: #F5E027;        /* Endfield Tactical Yellow */
+  --accent-acid: #CCFF00;          /* Marathon Acid Lime */
+  --accent-signal: #00F0FF;        /* Secondary Cyber-Telemetry Cyan */
+  --accent-alert: #FF4D00;         /* Safety Orange / Overdue Alert */
+  --accent-danger: #FF2E4C;        /* Critical Destructive Red */
+
+  /* Typography */
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Sharp & Chamfered Geometry */
+  --radius-sharp: 0px;
+  --radius-micro: 2px;
+  --clip-chamfer-sm: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+  --clip-chamfer-md: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%
+  );
+  --clip-chamfer-lg: polygon(
+    0 0,
+    calc(100% - 24px) 0,
+    100% 24px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+
+  /* Mechanical Motion Physics */
+  --ease-tactical: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-instant: 120ms;
+  --dur-fast: 180ms;
+  --dur-medium: 280ms;
+  --dur-reveal: 320ms;
+}

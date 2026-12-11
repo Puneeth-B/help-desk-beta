@@ -1,0 +1,10 @@
+{
+  "name": "Campus Helpdesk & Study Agent",
+  "description": "BIET Campus Helpdesk & Study Agent with AI timetable and academic tutoring, deadline tracker with .ics calendar export, and campus community chat channels.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

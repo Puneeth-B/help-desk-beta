@@ -1,0 +1,504 @@
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+/* --------------------------------------------------------------------------
+   Base Canvas & Swiss Technical Grid
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--surface-base);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.swiss-grid-canvas {
+  background-color: var(--surface-base);
+  background-image:
+    radial-gradient(circle, var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 96px 96px, 24px 24px, 24px 24px;
+  background-position: -1px -1px, -1px -1px, -1px -1px;
+}
+
+.sidebar-rail {
+  background-color: var(--surface-rail);
+  border-right: 1px solid var(--hairline-default);
+}
+
+/* --------------------------------------------------------------------------
+   Typography & Tabular Discipline
+   -------------------------------------------------------------------------- */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Clipped Mask Reveals & Mechanical Motion Keyframes (GPU-only)
+   -------------------------------------------------------------------------- */
+@keyframes maskRevealDown {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes maskRevealRight {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulseTactical {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes steppedSegment {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scaleY(0.7);
+  }
+  35%, 65% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.reveal-down {
+  animation: maskRevealDown var(--dur-reveal) var(--ease-tactical) both;
+}
+
+.reveal-right {
+  animation: maskRevealRight var(--dur-medium) var(--ease-tactical) both;
+}
+
+.stagger-1 { animation-delay: 30ms; }
+.stagger-2 { animation-delay: 75ms; }
+.stagger-3 { animation-delay: 120ms; }
+.stagger-4 { animation-delay: 165ms; }
+
+/* --------------------------------------------------------------------------
+   Tactical Buttons (Chamfered Geometry + Instant Sharp Color Inversion)
+   -------------------------------------------------------------------------- */
+.btn-tactical {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: var(--radius-sharp);
+  clip-path: var(--clip-chamfer-sm);
+  transition:
+    background-color var(--dur-instant) var(--ease-tactical),
+    color var(--dur-instant) var(--ease-tactical),
+    border-color var(--dur-instant) var(--ease-tactical),
+    transform var(--dur-instant) var(--ease-tactical);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-tactical:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-tactical:focus-visible {
+  outline: 2px solid var(--accent-acid);
+  outline-offset: 2px;
+}
+
+.btn-tactical:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-tactical-primary {
+  background-color: var(--accent-hazard);
+  color: var(--ink-inverse);
+  border: 1px solid var(--accent-hazard);
+}
+
+.btn-tactical-primary:hover:not(:disabled) {
+  background-color: var(--accent-acid);
+  border-color: var(--accent-acid);
+  color: var(--ink-inverse);
+}
+
+.btn-tactical-secondary {
+  background-color: var(--surface-elevated);
+  color: var(--ink-primary);
+  border: 1px solid var(--hairline-strong);
+}
+
+.btn-tactical-secondary:hover:not(:disabled) {
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+  border-color: var(--ink-primary);
+}
+
+.btn-tactical-ghost {
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid var(--hairline-default);
+}
+
+.btn-tactical-ghost:hover:not(:disabled) {
+  background-color: var(--accent-hazard);
+  color: var(--ink-inverse);
+  border-color: var(--accent-hazard);
+}
+
+.btn-tactical-danger {
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid var(--hairline-default);
+}
+
+.btn-tactical-danger:hover:not(:disabled) {
+  background-color: var(--accent-danger);
+  color: var(--ink-primary);
+  border-color: var(--accent-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Expanding Corner Brackets [ ] Interactive Surface
+   -------------------------------------------------------------------------- */
+.bracket-card {
+  position: relative;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--hairline-default);
+  transition:
+    background-color var(--dur-fast) var(--ease-tactical),
+    border-color var(--dur-fast) var(--ease-tactical),
+    color var(--dur-fast) var(--ease-tactical);
+}
+
+.bracket-card::before,
+.bracket-card::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-tactical),
+    transform var(--dur-fast) var(--ease-tactical);
+}
+
+.bracket-card::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--accent-acid);
+  border-left: 2px solid var(--accent-acid);
+  transform: translate(4px, 4px);
+}
+
+.bracket-card::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--accent-acid);
+  border-right: 2px solid var(--accent-acid);
+  transform: translate(-4px, -4px);
+}
+
+.bracket-card:hover,
+.bracket-card:focus-within {
+  border-color: var(--hairline-strong);
+  background-color: var(--surface-elevated);
+}
+
+.bracket-card:hover::before,
+.bracket-card:hover::after,
+.bracket-card:focus-within::before,
+.bracket-card:focus-within::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* --------------------------------------------------------------------------
+   Diegetic Structural Motifs (Hazard Strip, Hero Frame, HUD Strip)
+   -------------------------------------------------------------------------- */
+.endfield-hero-frame {
+  position: relative;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--hairline-strong);
+  clip-path: var(--clip-chamfer-lg);
+}
+
+.endfield-hero-frame::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-hazard) 0%,
+    var(--accent-hazard) 36%,
+    var(--accent-acid) 36%,
+    var(--accent-acid) 48%,
+    transparent 48%
+  );
+}
+
+.hazard-strip {
+  height: 6px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent-hazard),
+    var(--accent-hazard) 7px,
+    var(--surface-base) 7px,
+    var(--surface-base) 14px
+  );
+}
+
+.hud-pulse-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-acid);
+  animation: pulseTactical 1.6s var(--ease-tactical) infinite;
+}
+
+.stepped-bar-seg {
+  display: inline-block;
+  width: 4px;
+  height: 12px;
+  background-color: var(--accent-acid);
+  animation: steppedSegment 850ms steps(2, end) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Inputs & Form Controls (Zero Radius, Crisp Accent Focus)
+   -------------------------------------------------------------------------- */
+.tactical-field {
+  width: 100%;
+  background-color: var(--surface-inset);
+  color: var(--ink-primary);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-sharp);
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  outline: none;
+  transition:
+    border-color var(--dur-instant) var(--ease-tactical),
+    background-color var(--dur-instant) var(--ease-tactical);
+}
+
+.tactical-field::placeholder {
+  color: var(--ink-muted);
+}
+
+.tactical-field:focus {
+  border-color: var(--accent-hazard);
+  background-color: #0C0E13;
+  box-shadow: inset 2px 0 0 var(--accent-acid);
+}
+
+.tactical-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.compose-dock {
+  background-color: var(--surface-inset);
+  border: 1px solid var(--hairline-strong);
+  transition: border-color var(--dur-instant) var(--ease-tactical);
+}
+
+.compose-dock:focus-within {
+  border-color: var(--accent-hazard);
+}
+
+/* --------------------------------------------------------------------------
+   Chat Message Frames & Markdown Typography
+   -------------------------------------------------------------------------- */
+.msg-frame {
+  position: relative;
+  background-color: var(--surface-panel);
+  border: 1px solid var(--hairline-default);
+  transition: border-color var(--dur-fast) var(--ease-tactical);
+}
+
+.msg-frame-user {
+  background-color: var(--surface-elevated);
+  border-color: rgba(245, 224, 39, 0.28);
+}
+
+.msg-frame-assistant {
+  background-color: var(--surface-panel);
+  border-color: var(--hairline-default);
+}
+
+.chat-prose {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-primary);
+  word-break: break-word;
+  letter-spacing: 0.005em;
+}
+
+.chat-prose p {
+  margin: 0 0 0.65rem 0;
+}
+.chat-prose p:last-child {
+  margin-bottom: 0;
+}
+.chat-prose h1,
+.chat-prose h2,
+.chat-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin: 0.85rem 0 0.4rem 0;
+}
+.chat-prose ul,
+.chat-prose ol {
+  margin: 0.45rem 0 0.7rem 1.3rem;
+  padding: 0;
+}
+.chat-prose ul {
+  list-style-type: square;
+}
+.chat-prose ol {
+  list-style-type: decimal;
+}
+.chat-prose li {
+  margin-bottom: 0.25rem;
+}
+.chat-prose strong {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+.chat-prose code {
+  font-family: var(--font-mono);
+  background-color: var(--surface-inset);
+  color: var(--accent-acid);
+  border: 1px solid var(--hairline-default);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.82rem;
+}
+.chat-prose pre {
+  background-color: #07080A;
+  border: 1px solid var(--hairline-strong);
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.chat-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--ink-primary);
+}
+.chat-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.chat-prose th,
+.chat-prose td {
+  border: 1px solid var(--hairline-default);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+}
+.chat-prose th {
+  background-color: var(--surface-inset);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  color: var(--accent-hazard);
+}
+
+/* --------------------------------------------------------------------------
+   Custom Sharp Scrollbar
+   -------------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-base);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(245, 245, 242, 0.22);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-hazard);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion Compliance
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-down,
+  .reveal-right,
+  .hud-pulse-dot,
+  .stepped-bar-seg {
+    animation: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
