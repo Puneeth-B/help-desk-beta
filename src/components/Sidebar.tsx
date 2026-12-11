@@ -1,8 +1,18 @@
 import React from "react";
-import { Download, LogOut, Plus, Trash2, X } from "lucide-react";
+import {
+  CalendarClock,
+  Download,
+  Home,
+  LogOut,
+  MessageSquare,
+  Palette,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import type { ActivePage, AppMeta, ChatSession, UserProfile } from "../types";
 import { downloadTextFile, formatChatLog } from "../utils";
-import { ScrambleLabel } from "./TacticalPrimitives";
 
 interface SidebarProps {
   user: UserProfile;
@@ -17,6 +27,7 @@ interface SidebarProps {
   onNewChat: () => void;
   onDeleteChat: (chatId: string) => void;
   onClearAllChats: () => void;
+  onOpenTheme: () => void;
   onLogout: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
@@ -35,22 +46,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNewChat,
   onDeleteChat,
   onClearAllChats,
+  onOpenTheme,
   onLogout,
   mobileOpen,
   onCloseMobile,
 }) => {
   const currentChat = chats.find((c) => c.chat_id === currentChatId);
 
-  const navItems: { id: ActivePage; idx: string; label: string }[] = [
-    { id: "ai", idx: "01", label: "AI AGENT" },
-    { id: "deadlines", idx: "02", label: "DEADLINES" },
-    { id: "community", idx: "03", label: "COMMUNITY" },
+  const navItems: {
+    id: ActivePage;
+    label: string;
+    icon: React.ReactNode;
+  }[] = [
+    { id: "home", label: "Home", icon: <Home size={15} /> },
+    { id: "ai", label: "AI Agent", icon: <Sparkles size={15} /> },
+    { id: "deadlines", label: "Deadlines", icon: <CalendarClock size={15} /> },
+    { id: "community", label: "Community", icon: <MessageSquare size={15} /> },
   ];
-
-  const activeNavIndex = Math.max(
-    0,
-    navItems.findIndex((item) => item.id === activePage)
-  );
 
   const handleDownloadChat = () => {
     if (!currentChat || currentChat.messages.length === 0) return;
@@ -64,61 +76,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const sidebarContent = (
-    <aside className="sidebar-rail w-[280px] h-full flex flex-col overflow-hidden shrink-0">
+    <aside className="sidebar-rail w-[268px] h-full flex flex-col overflow-hidden shrink-0">
       {/* Brand Header */}
-      <div className="px-4 py-4 border-b border-[rgba(245,245,242,0.14)] flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="font-tech text-[0.62rem] text-[#F5E027] mb-0.5">
-            BIET // HELPDESK
-          </div>
-          <h2 className="font-display text-lg font-bold text-[#F5F5F2] leading-none m-0 tracking-tight truncate">
-            CAMPUS AGENT
+      <div className="px-4 py-4 border-b border-[var(--hairline-subtle)] flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onSelectPage("home");
+            onCloseMobile();
+          }}
+          className="min-w-0 text-left cursor-pointer group"
+        >
+          <h2 className="font-scifi text-[0.98rem] font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-hazard)] transition-colors leading-tight m-0 truncate">
+            BIET Campus Agent
           </h2>
-        </div>
+          <div className="text-[0.72rem] text-[var(--ink-muted)] mt-0.5 truncate">
+            {meta.semester}
+          </div>
+        </button>
         <button
           type="button"
           onClick={onCloseMobile}
-          className="md:hidden text-[#7C8494] hover:text-[#F5E027] p-1.5 cursor-pointer"
+          className="md:hidden text-[var(--ink-muted)] hover:text-[var(--ink-primary)] p-1.5 rounded-lg cursor-pointer transition-colors"
           aria-label="Close sidebar"
         >
-          <X size={18} />
+          <X size={17} />
         </button>
       </div>
 
-      {/* Operator Profile Strip */}
-      <div className="px-4 py-3 border-b border-[rgba(245,245,242,0.08)] bg-[#0D0E11]/60">
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <span className="font-tech text-[0.62rem] text-[#00F0FF]">OPERATOR</span>
-          <span className="font-tech text-[0.62rem] text-[#7C8494]">ACTIVE</span>
-        </div>
-        <div className="font-display text-sm font-semibold text-[#F5F5F2] uppercase truncate">
+      {/* User Strip */}
+      <div className="px-4 py-3 border-b border-[var(--hairline-subtle)]">
+        <div className="text-sm font-medium text-[var(--ink-primary)] truncate">
           {user.name}
         </div>
-        <div className="font-mono text-[0.7rem] text-[#7C8494] truncate mt-0.5">
+        <div className="text-xs text-[var(--ink-muted)] truncate mt-0.5">
           {user.email}
         </div>
       </div>
 
-      {/* Primary Module Navigation with Sliding Active Bar & Scramble Hover */}
-      <div className="px-4 py-3 border-b border-[rgba(245,245,242,0.14)]">
-        <div className="font-tech text-[0.62rem] text-[#7C8494] mb-2">
-          MODULES
+      {/* Primary Navigation */}
+      <div className="px-3 py-3 border-b border-[var(--hairline-subtle)]">
+        <div className="px-2 text-[0.68rem] font-medium text-[var(--ink-muted)] mb-1.5">
+          Workspace
         </div>
-        <div
-          className="relative flex flex-col"
-          role="radiogroup"
-          aria-label="Navigate"
-        >
-          {/* Sliding Vertical Indicator Bar */}
-          <div
-            aria-hidden="true"
-            className="absolute left-0 top-0 w-[3px] h-[42px] bg-[#F5E027] pointer-events-none z-10"
-            style={{
-              transform: `translateY(${activeNavIndex * 42}px)`,
-              transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          />
-
+        <div className="space-y-0.5" role="radiogroup" aria-label="Navigate">
           {navItems.map((item) => {
             const isActive = activePage === item.id;
             return (
@@ -131,48 +132,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onSelectPage(item.id);
                   onCloseMobile();
                 }}
-                className={`h-[42px] w-full pl-3.5 pr-3 flex items-center justify-between border-b border-[rgba(245,245,242,0.06)] last:border-b-0 cursor-pointer transition-colors duration-150 ${
+                className={`w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[0.84rem] font-medium cursor-pointer transition-colors duration-150 ${
                   isActive
-                    ? "bg-[#1C1F26] text-[#F5E027]"
-                    : "bg-transparent text-[#B8BDC7] hover:bg-[#15171C] hover:text-[#F5F5F2]"
+                    ? "bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--hairline-default)]"
+                    : "border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-panel)] hover:text-[var(--ink-primary)]"
                 }`}
               >
-                <span className="flex items-center gap-2.5 font-tech text-[0.73rem] whitespace-nowrap">
-                  <span
-                    className={
-                      isActive ? "text-[#CCFF00] font-bold" : "text-[#7C8494]"
-                    }
-                  >
-                    {item.idx}
-                  </span>
-                  <ScrambleLabel text={item.label} />
-                </span>
                 <span
-                  className={`font-mono text-[0.65rem] transition-opacity ${
-                    isActive ? "opacity-100 text-[#CCFF00]" : "opacity-0"
-                  }`}
-                  aria-hidden="true"
+                  className={
+                    isActive
+                      ? "text-[var(--accent-hazard)]"
+                      : "text-[var(--ink-muted)]"
+                  }
                 >
-                  [ON]
+                  {item.icon}
                 </span>
+                <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Section Selector & Loaded Index Telemetry */}
-      <div className="px-4 py-3 border-b border-[rgba(245,245,242,0.14)] space-y-2.5">
+      {/* Section Selector */}
+      <div className="px-4 py-3 border-b border-[var(--hairline-subtle)] space-y-2.5">
         <div>
           <label
             htmlFor="sidebar-section-select"
-            className="block font-tech text-[0.62rem] text-[#7C8494] mb-1.5"
+            className="block text-[0.72rem] font-medium text-[var(--ink-muted)] mb-1.5"
           >
-            YOUR SECTION
+            Your Section
           </label>
           <select
             id="sidebar-section-select"
-            className="tactical-field cursor-pointer font-mono text-xs"
+            className="tactical-field cursor-pointer text-xs"
             value={selectedSection}
             onChange={(e) => onSelectSection(e.target.value)}
           >
@@ -185,38 +178,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </select>
         </div>
 
-        {/* Clean Unboxed Telemetry Readout */}
-        <div className="flex items-center justify-between font-tech text-[0.64rem] text-[#7C8494] pt-0.5">
-          <span>
-            <span className="text-[#CCFF00]">{String(meta.campusTopicCount).padStart(2, "0")}</span>{" "}
-            TOPICS
-          </span>
-          <span aria-hidden="true">/</span>
-          <span>
-            <span className="text-[#F5E027]">{String(meta.sectionCount).padStart(2, "0")}</span>{" "}
-            TIMETABLES
-          </span>
+        <div className="flex items-center gap-2 text-[0.72rem] text-[var(--ink-muted)] tabular-data">
+          <span>{meta.campusTopicCount} topics</span>
+          <span aria-hidden="true">·</span>
+          <span>{meta.sectionCount} timetables</span>
         </div>
       </div>
 
       {/* AI Agent Saved Sessions */}
       {activePage === "ai" ? (
-        <div className="flex-1 flex flex-col min-h-0 px-4 py-3">
+        <div className="flex-1 flex flex-col min-h-0 px-3 py-3">
           <button
             type="button"
             onClick={() => {
               onNewChat();
               onCloseMobile();
             }}
-            className="btn-tactical btn-tactical-primary w-full py-2.5 px-3 mb-3 justify-between"
+            className="btn-tactical btn-tactical-primary w-full py-2 px-3 mb-3 justify-between"
           >
-            <span>New Chat</span>
+            <span>New chat</span>
             <Plus size={14} />
           </button>
 
-          <div className="flex items-center justify-between font-tech text-[0.62rem] text-[#7C8494] mb-2">
-            <span>SAVED CHAT LOGS</span>
-            <span>{String(chats.length).padStart(2, "0")}</span>
+          <div className="flex items-center justify-between px-1 text-[0.7rem] font-medium text-[var(--ink-muted)] mb-1.5 tabular-data">
+            <span>Saved chats</span>
+            <span>{chats.length}</span>
           </div>
 
           <div className="space-y-1 overflow-y-auto flex-1 pr-0.5 mb-3">
@@ -225,10 +211,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               return (
                 <div
                   key={chat.chat_id}
-                  className={`group flex items-stretch border transition-colors duration-150 ${
+                  className={`group flex items-center rounded-lg border transition-colors duration-150 ${
                     isActive
-                      ? "bg-[#1C1F26] border-[#F5E027]/60"
-                      : "bg-[#15171C]/60 border-[rgba(245,245,242,0.08)] hover:border-[rgba(245,245,242,0.24)]"
+                      ? "bg-[var(--surface-elevated)] border-[var(--hairline-strong)]"
+                      : "bg-transparent border-transparent hover:bg-[var(--surface-panel)]"
                   }`}
                 >
                   <button
@@ -237,10 +223,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onSelectChat(chat.chat_id);
                       onCloseMobile();
                     }}
-                    className={`flex-1 min-w-0 text-left px-2.5 py-2 text-xs font-mono truncate cursor-pointer ${
+                    className={`flex-1 min-w-0 text-left px-2.5 py-2 text-xs truncate cursor-pointer ${
                       isActive
-                        ? "text-[#F5E027] font-semibold"
-                        : "text-[#B8BDC7] hover:text-[#F5F5F2]"
+                        ? "text-[var(--ink-primary)] font-medium"
+                        : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                     title={chat.title}
                   >
@@ -249,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteChat(chat.chat_id)}
-                    className="px-2 text-[#7C8494] hover:bg-[#FF2E4C] hover:text-[#F5F5F2] border-l border-[rgba(245,245,242,0.08)] transition-colors cursor-pointer shrink-0"
+                    className="p-1.5 mr-1 rounded-md text-[var(--ink-muted)] opacity-60 group-hover:opacity-100 hover:text-[var(--accent-danger)] transition-colors cursor-pointer shrink-0"
                     title="Delete chat"
                     aria-label="Delete chat"
                   >
@@ -260,14 +246,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             })}
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-[rgba(245,245,242,0.08)]">
+          <div className="space-y-1.5 pt-2 border-t border-[var(--hairline-subtle)]">
             {currentChat && currentChat.messages.length > 0 && (
               <button
                 type="button"
                 onClick={handleDownloadChat}
                 className="btn-tactical btn-tactical-secondary w-full py-2 px-3 justify-between"
               >
-                <span>Export Log (.txt)</span>
+                <span>Export log (.txt)</span>
                 <Download size={13} />
               </button>
             )}
@@ -277,7 +263,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={onClearAllChats}
               className="btn-tactical btn-tactical-danger w-full py-2 px-3 justify-between"
             >
-              <span>Clear All Logs</span>
+              <span>Clear all chats</span>
               <Trash2 size={13} />
             </button>
           </div>
@@ -286,15 +272,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex-1" />
       )}
 
-      {/* Footer Logout */}
-      <div className="px-4 py-3 border-t border-[rgba(245,245,242,0.14)] bg-[#0D0E11]/50">
+      {/* Footer Theme & Logout */}
+      <div className="px-3 py-3 border-t border-[var(--hairline-subtle)] space-y-1.5">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenTheme();
+            onCloseMobile();
+          }}
+          className="btn-tactical btn-tactical-secondary w-full py-2 px-3 justify-between"
+        >
+          <span>Appearance</span>
+          <Palette size={14} />
+        </button>
+
         <button
           type="button"
           onClick={onLogout}
           className="btn-tactical btn-tactical-ghost w-full py-2 px-3 justify-between"
         >
-          <span>Log Out</span>
-          <LogOut size={13} />
+          <span>Sign out</span>
+          <LogOut size={14} />
         </button>
       </div>
     </aside>
@@ -308,7 +306,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div className="h-full reveal-right">{sidebarContent}</div>
           <div
-            className="flex-1 bg-[#0D0E11]/80"
+            className="flex-1 bg-black/55 backdrop-blur-[2px]"
             onClick={onCloseMobile}
           />
         </div>

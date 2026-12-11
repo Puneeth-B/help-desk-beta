@@ -1,13 +1,26 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Menu } from "lucide-react";
-import type { ActivePage, AppMeta, ChatSession, UserProfile } from "./types";
+import { Menu, Palette } from "lucide-react";
+import type {
+  ActivePage,
+  AppMeta,
+  ChatSession,
+  ThemeConfig,
+  UserProfile,
+} from "./types";
 import { formatIstHudClock, formatIstShortDateTime } from "./utils";
+import {
+  THEME_STORAGE_KEY,
+  applyThemeToDocument,
+  loadStoredTheme,
+} from "./theme";
 import { LoginGate } from "./components/LoginGate";
 import { Sidebar } from "./components/Sidebar";
+import { HomePage } from "./components/HomePage";
 import { AiAgentPage } from "./components/AiAgentPage";
 import { DeadlinesPage } from "./components/DeadlinesPage";
 import { CommunityPage } from "./components/CommunityPage";
-import { CoordinateRuler } from "./components/TacticalPrimitives";
+import { TacticalPointerOverlay } from "./components/TacticalPointerOverlay";
+import { ThemeCustomizerDrawer } from "./components/ThemeCustomizerDrawer";
 
 const DEFAULT_META: AppMeta = {
   campusTopicCount: 7,
@@ -50,7 +63,11 @@ export default function App() {
     }
   });
 
-  const [activePage, setActivePage] = useState<ActivePage>("ai");
+  const [theme, setTheme] = useState<ThemeConfig>(() => loadStoredTheme());
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
+
+  const [activePage, setActivePage] = useState<ActivePage>("home");
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
   const [selectedSection, setSelectedSection] = useState<string>(() => {
     return localStorage.getItem(STORAGE_SECTION_KEY) || "Auto-detect";
   });
@@ -59,6 +76,16 @@ export default function App() {
   const [currentChatId, setCurrentChatId] = useState<string>("");
   const [hudTime, setHudTime] = useState<string>(() => formatIstHudClock());
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Sync theme variables & persist
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [theme]);
 
   // Load campus & timetable metadata
   useEffect(() => {
@@ -119,6 +146,7 @@ export default function App() {
   const handleLogin = (profile: UserProfile) => {
     localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(profile));
     setUser(profile);
+    setActivePage("home");
   };
 
   const handleLogout = () => {
@@ -126,7 +154,7 @@ export default function App() {
     setUser(null);
     setChats([]);
     setCurrentChatId("");
-    setActivePage("ai");
+    setActivePage("home");
   };
 
   const handleNewChat = () => {
@@ -136,6 +164,11 @@ export default function App() {
     const fresh = createBlankChat(user.email);
     setChats((prev) => [...prev, fresh]);
     setCurrentChatId(fresh.chat_id);
+  };
+
+  const handleQuickAskFromHome = (promptText: string) => {
+    setPendingPrompt(promptText);
+    setActivePage("ai");
   };
 
   const handleDeleteChat = async (chatId: string) => {
@@ -180,8 +213,34 @@ export default function App() {
     []
   );
 
+  const globalOverlays = (
+    <>
+      <TacticalPointerOverlay
+        customCursorEnabled={theme.customCursor}
+        glitchEnabled={theme.glitchEffects}
+        backgroundPattern={theme.backgroundPattern}
+        backgroundIntensity={theme.backgroundIntensity}
+        parallaxEnabled={theme.parallaxEnabled}
+      />
+      <ThemeCustomizerDrawer
+        open={themeDrawerOpen}
+        onClose={() => setThemeDrawerOpen(false)}
+        theme={theme}
+        onChangeTheme={setTheme}
+      />
+    </>
+  );
+
   if (!user) {
-    return <LoginGate onLogin={handleLogin} />;
+    return (
+      <>
+        {globalOverlays}
+        <LoginGate
+          onLogin={handleLogin}
+          onOpenTheme={() => setThemeDrawerOpen(true)}
+        />
+      </>
+    );
   }
 
   const currentChat =
@@ -190,109 +249,153 @@ export default function App() {
     createBlankChat(user.email);
 
   const modeMeta =
-    activePage === "ai"
-      ? { index: "01", label: "AI AGENT", coord: "MOD.01" }
-      : activePage === "deadlines"
-        ? { index: "02", label: "DEADLINE GRID", coord: "MOD.02" }
-        : { index: "03", label: "COMMS FEED", coord: "MOD.03" };
+    activePage === "home"
+      ? { label: "Home" }
+      : activePage === "ai"
+        ? { label: "AI Study Agent" }
+        : activePage === "deadlines"
+          ? { label: "Deadlines & Schedule" }
+          : { label: "Campus Community" };
 
   const secTag =
-    selectedSection !== "Auto-detect" ? `SEC.${selectedSection}` : "SEC.AUTO";
+    selectedSection !== "Auto-detect" ? `Section ${selectedSection}` : "Auto section";
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex swiss-grid-canvas text-[#F5F5F2]">
-      <Sidebar
-        user={user}
-        activePage={activePage}
-        onSelectPage={setActivePage}
-        selectedSection={selectedSection}
-        onSelectSection={handleSelectSection}
-        meta={meta}
-        chats={chats}
-        currentChatId={currentChat.chat_id}
-        onSelectChat={setCurrentChatId}
-        onNewChat={handleNewChat}
-        onDeleteChat={(id) => void handleDeleteChat(id)}
-        onClearAllChats={() => void handleClearAllChats()}
-        onLogout={handleLogout}
-        mobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
-      />
+    <div className="h-screen w-screen overflow-hidden flex swiss-grid-canvas text-[var(--ink-primary)]">
+      {globalOverlays}
 
-      <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Mobile Tactical Header */}
-        <header className="md:hidden flex items-center justify-between px-4 py-2.5 bg-[#101217] border-b border-[rgba(245,245,242,0.14)] shrink-0">
-          <button
-            type="button"
-            onClick={() => setMobileSidebarOpen(true)}
-            className="text-[#F5F5F2] hover:text-[#F5E027] flex items-center gap-2 font-tech text-[0.72rem] cursor-pointer py-1"
-          >
-            <Menu size={17} />
-            <span>NAVIGATION</span>
-          </button>
-          <span className="font-tech text-[0.68rem] text-[#F5E027]">{secTag}</span>
-        </header>
+      <div className="relative z-10 flex w-full h-full overflow-hidden">
+        <Sidebar
+          user={user}
+          activePage={activePage}
+          onSelectPage={setActivePage}
+          selectedSection={selectedSection}
+          onSelectSection={handleSelectSection}
+          meta={meta}
+          chats={chats}
+          currentChatId={currentChat.chat_id}
+          onSelectChat={setCurrentChatId}
+          onNewChat={handleNewChat}
+          onDeleteChat={(id) => void handleDeleteChat(id)}
+          onClearAllChats={() => void handleClearAllChats()}
+          onOpenTheme={() => setThemeDrawerOpen(true)}
+          onLogout={handleLogout}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
 
-        {/* Top Swiss Telemetry Bar */}
-        <div className="shrink-0 bg-[#101217] border-b border-[rgba(245,245,242,0.14)] px-4 sm:px-8">
-          <div className="max-w-[1120px] mx-auto">
-            <CoordinateRuler
-              codeLeft={`BIET // ${modeMeta.coord}`}
-              codeRight={meta.semester.toUpperCase()}
-            />
-            <div className="flex items-center justify-between gap-4 py-2.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="hud-pulse-dot shrink-0" aria-hidden="true" />
-                <span className="font-tech text-[0.72rem] text-[#F5E027] whitespace-nowrap">
-                  {modeMeta.index} //
+        <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+          {/* Mobile Header */}
+          <header className="md:hidden flex items-center justify-between px-4 py-3 bg-[var(--surface-rail)] backdrop-blur-md border-b border-[var(--hairline-default)] shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="text-[var(--ink-primary)] hover:text-[var(--accent-hazard)] flex items-center gap-2 text-sm font-medium cursor-pointer py-0.5 transition-colors"
+            >
+              <Menu size={18} />
+              <span>Menu</span>
+            </button>
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                {secTag}
+              </span>
+              <button
+                type="button"
+                onClick={() => setThemeDrawerOpen(true)}
+                className="p-2 rounded-lg border border-[var(--hairline-default)] bg-[var(--surface-panel)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer transition-colors"
+                aria-label="Customize appearance"
+              >
+                <Palette size={15} />
+              </button>
+            </div>
+          </header>
+
+          {/* Sleek Top Workspace Bar */}
+          <div className="shrink-0 bg-[var(--surface-rail)] backdrop-blur-md border-b border-[var(--hairline-default)] px-4 sm:px-8">
+            <div className="max-w-[1120px] mx-auto flex items-center justify-between gap-6 py-3">
+              <div className="flex items-center gap-2.5 min-w-0 text-sm">
+                <span className="text-[var(--ink-muted)] hidden sm:inline whitespace-nowrap">
+                  BIET Helpdesk
                 </span>
-                <span className="font-tech text-[0.72rem] text-[#F5F5F2] truncate">
+                <span className="text-[var(--hairline-strong)] hidden sm:inline" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-display font-semibold text-[var(--ink-primary)] truncate">
                   {modeMeta.label}
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 font-tech text-[0.68rem] text-[#7C8494] whitespace-nowrap shrink-0">
-                <span className="text-[#CCFF00]">{secTag}</span>
-                <span className="opacity-30" aria-hidden="true">
-                  /
+              <div className="flex items-center gap-3.5 text-xs text-[var(--ink-muted)] whitespace-nowrap shrink-0">
+                <span className="text-[var(--ink-secondary)] font-medium">{secTag}</span>
+                <span className="opacity-35 hidden sm:inline" aria-hidden="true">
+                  ·
                 </span>
-                <span className="hidden sm:inline">{hudTime}</span>
+                <span className="font-mono text-[0.72rem] tabular-data hidden sm:inline">
+                  {hudTime}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setThemeDrawerOpen(true)}
+                  className="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--hairline-default)] bg-[var(--surface-panel)] hover:border-[var(--hairline-strong)] hover:bg-[var(--surface-elevated)] text-[var(--ink-primary)] text-xs font-medium transition-colors cursor-pointer"
+                  title="Customize appearance"
+                >
+                  <span
+                    className="w-2 h-2 rounded-full inline-block"
+                    style={{ backgroundColor: theme.accentPrimary }}
+                  />
+                  <span>Appearance</span>
+                </button>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Main Viewport Container */}
-        <div
-          key={activePage}
-          className="flex-1 flex flex-col min-h-0 w-full max-w-[1120px] mx-auto px-4 sm:px-8 pt-5 pb-3 overflow-hidden reveal-down"
-        >
-          {activePage === "ai" && (
-            <AiAgentPage
-              user={user}
-              selectedSection={selectedSection}
-              currentChat={currentChat}
-              onUpdateChat={handleUpdateChat}
-            />
-          )}
+          {/* Main Viewport Container */}
+          <div
+            key={activePage}
+            className="flex-1 flex flex-col min-h-0 w-full max-w-[1120px] mx-auto px-4 sm:px-8 pt-6 pb-3 overflow-hidden reveal-down"
+          >
+            {activePage === "home" && (
+              <HomePage
+                user={user}
+                meta={meta}
+                selectedSection={selectedSection}
+                onSelectSection={handleSelectSection}
+                chats={chats}
+                onNavigate={setActivePage}
+                onQuickAsk={handleQuickAskFromHome}
+                onOpenTheme={() => setThemeDrawerOpen(true)}
+              />
+            )}
 
-          {activePage === "deadlines" && (
-            <DeadlinesPage
-              user={user}
-              selectedSection={selectedSection}
-              sections={meta.sections}
-            />
-          )}
+            {activePage === "ai" && (
+              <AiAgentPage
+                user={user}
+                selectedSection={selectedSection}
+                currentChat={currentChat}
+                onUpdateChat={handleUpdateChat}
+                pendingPrompt={pendingPrompt}
+                onConsumePendingPrompt={() => setPendingPrompt(null)}
+              />
+            )}
 
-          {activePage === "community" && (
-            <CommunityPage
-              user={user}
-              selectedSection={selectedSection}
-              channels={meta.channels}
-            />
-          )}
-        </div>
-      </main>
+            {activePage === "deadlines" && (
+              <DeadlinesPage
+                user={user}
+                selectedSection={selectedSection}
+                sections={meta.sections}
+              />
+            )}
+
+            {activePage === "community" && (
+              <CommunityPage
+                user={user}
+                selectedSection={selectedSection}
+                channels={meta.channels}
+              />
+            )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

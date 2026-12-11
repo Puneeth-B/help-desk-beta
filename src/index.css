@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "./design-tokens.css";
 
 /* --------------------------------------------------------------------------
-   Base Canvas & Swiss Technical Grid
+   Base Canvas
    -------------------------------------------------------------------------- */
 *,
 *::before,
@@ -22,24 +23,156 @@ body,
   text-rendering: optimizeLegibility;
 }
 
+/* Hide native pointer only on desktop fine pointers when custom cursor is enabled */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
 .swiss-grid-canvas {
+  position: relative;
   background-color: var(--surface-base);
-  background-image:
-    radial-gradient(circle, var(--grid-dot) 1px, transparent 1px),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 96px 96px, 24px 24px, 24px 24px;
-  background-position: -1px -1px, -1px -1px, -1px -1px;
 }
 
 .sidebar-rail {
   background-color: var(--surface-rail);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-right: 1px solid var(--hairline-default);
+}
+
+/* --------------------------------------------------------------------------
+   Whisper-Subtle Ambient Spotlight & Optional Atmospheric Drift
+   -------------------------------------------------------------------------- */
+.tactical-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    560px circle at var(--pointer-x) var(--pointer-y),
+    rgba(var(--accent-hazard-rgb), 0.042),
+    rgba(var(--accent-signal-rgb), 0.015) 46%,
+    transparent 74%
+  );
+  transition: opacity 280ms var(--ease-tactical);
+}
+
+.tactical-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.045;
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 4px,
+    rgba(0, 0, 0, 0.35) 4px,
+    rgba(0, 0, 0, 0.35) 5px
+  );
+}
+
+html.theme-light .tactical-scanlines {
+  opacity: 0.025;
+}
+
+.glitch-sweep-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    90deg,
+    transparent 10%,
+    rgba(var(--accent-signal-rgb), 0.16) 35%,
+    rgba(var(--accent-hazard-rgb), 0.22) 50%,
+    rgba(var(--accent-acid-rgb), 0.14) 65%,
+    transparent 90%
+  );
+  opacity: 0;
+  animation: sweepGlitch 14s ease-in-out infinite;
+}
+
+.glitch-slice {
+  display: none;
+}
+
+html.glitch-disabled .tactical-scanlines,
+html.glitch-disabled .glitch-sweep-bar {
+  display: none !important;
+}
+
+/* Clean display headline without harsh chromatic slicing */
+.scifi-glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+@keyframes sweepGlitch {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.55;
+  }
+  24% {
+    opacity: 0.25;
+  }
+  32% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Subtle Circular Touch & Click Ripple
+   -------------------------------------------------------------------------- */
+@keyframes tactilePulseRing {
+  0% {
+    opacity: 0.52;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.15);
+  }
+}
+
+.touch-pulse-ring {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9998;
+  border: 1px solid rgba(var(--accent-hazard-rgb), 0.65);
+  background: radial-gradient(
+    circle,
+    rgba(var(--accent-hazard-rgb), 0.12) 0%,
+    transparent 70%
+  );
+  animation: tactilePulseRing 420ms var(--ease-tactical) forwards;
 }
 
 /* --------------------------------------------------------------------------
    Typography & Tabular Discipline
    -------------------------------------------------------------------------- */
+.font-scifi {
+  font-family: var(--font-scifi);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
 .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.015em;
@@ -48,8 +181,7 @@ body,
 
 .font-tech {
   font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -58,17 +190,15 @@ body,
 }
 
 /* --------------------------------------------------------------------------
-   Clipped Mask Reveals & Mechanical Motion Keyframes (GPU-only)
+   Smooth Motion Entrances (GPU-only)
    -------------------------------------------------------------------------- */
 @keyframes maskRevealDown {
   from {
     opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
     transform: translateY(0);
   }
 }
@@ -76,34 +206,32 @@ body,
 @keyframes maskRevealRight {
   from {
     opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-6px);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
-    clip-path: inset(0 0 0 0);
     transform: translateX(0);
   }
 }
 
 @keyframes pulseTactical {
   0%, 100% {
-    opacity: 1;
+    opacity: 0.9;
     transform: scale(1);
   }
   50% {
-    opacity: 0.25;
-    transform: scale(0.85);
+    opacity: 0.35;
+    transform: scale(0.88);
   }
 }
 
 @keyframes steppedSegment {
   0%, 100% {
-    opacity: 0.16;
-    transform: scaleY(0.7);
+    opacity: 0.2;
+    transform: scaleY(0.65);
   }
-  35%, 65% {
-    opacity: 1;
+  45%, 55% {
+    opacity: 0.95;
     transform: scaleY(1);
   }
 }
@@ -116,13 +244,13 @@ body,
   animation: maskRevealRight var(--dur-medium) var(--ease-tactical) both;
 }
 
-.stagger-1 { animation-delay: 30ms; }
-.stagger-2 { animation-delay: 75ms; }
-.stagger-3 { animation-delay: 120ms; }
-.stagger-4 { animation-delay: 165ms; }
+.stagger-1 { animation-delay: 25ms; }
+.stagger-2 { animation-delay: 60ms; }
+.stagger-3 { animation-delay: 95ms; }
+.stagger-4 { animation-delay: 130ms; }
 
 /* --------------------------------------------------------------------------
-   Tactical Buttons (Chamfered Geometry + Instant Sharp Color Inversion)
+   Sleek Smooth Buttons
    -------------------------------------------------------------------------- */
 .btn-tactical {
   position: relative;
@@ -130,58 +258,60 @@ body,
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border-radius: var(--radius-sharp);
-  clip-path: var(--clip-chamfer-sm);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border-radius: var(--radius-sm);
   transition:
-    background-color var(--dur-instant) var(--ease-tactical),
-    color var(--dur-instant) var(--ease-tactical),
-    border-color var(--dur-instant) var(--ease-tactical),
-    transform var(--dur-instant) var(--ease-tactical);
+    background-color var(--dur-fast) var(--ease-tactical),
+    color var(--dur-fast) var(--ease-tactical),
+    border-color var(--dur-fast) var(--ease-tactical),
+    box-shadow var(--dur-fast) var(--ease-tactical),
+    transform var(--dur-instant) var(--ease-tactical),
+    opacity var(--dur-instant) var(--ease-tactical);
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn-tactical:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(0.5px) scale(0.988);
 }
 
 .btn-tactical:focus-visible {
-  outline: 2px solid var(--accent-acid);
+  outline: 2px solid rgba(var(--accent-hazard-rgb), 0.75);
   outline-offset: 2px;
 }
 
 .btn-tactical:disabled {
-  opacity: 0.38;
+  opacity: 0.42;
   cursor: not-allowed;
 }
 
 .btn-tactical-primary {
   background-color: var(--accent-hazard);
-  color: var(--ink-inverse);
-  border: 1px solid var(--accent-hazard);
+  color: var(--ink-on-accent);
+  border: 1px solid rgba(var(--accent-hazard-rgb), 0.65);
+  font-weight: 600;
 }
 
 .btn-tactical-primary:hover:not(:disabled) {
-  background-color: var(--accent-acid);
-  border-color: var(--accent-acid);
-  color: var(--ink-inverse);
+  filter: brightness(1.06);
+  box-shadow: 0 4px 14px -4px rgba(var(--accent-hazard-rgb), 0.38);
 }
 
 .btn-tactical-secondary {
   background-color: var(--surface-elevated);
   color: var(--ink-primary);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--hairline-default);
 }
 
 .btn-tactical-secondary:hover:not(:disabled) {
-  background-color: var(--ink-primary);
-  color: var(--ink-inverse);
-  border-color: var(--ink-primary);
+  background-color: rgba(var(--accent-hazard-rgb), 0.1);
+  border-color: rgba(var(--accent-hazard-rgb), 0.35);
+  color: var(--ink-primary);
 }
 
 .btn-tactical-ghost {
@@ -191,9 +321,9 @@ body,
 }
 
 .btn-tactical-ghost:hover:not(:disabled) {
-  background-color: var(--accent-hazard);
-  color: var(--ink-inverse);
-  border-color: var(--accent-hazard);
+  background-color: var(--surface-elevated);
+  color: var(--ink-primary);
+  border-color: var(--hairline-strong);
 }
 
 .btn-tactical-danger {
@@ -203,75 +333,73 @@ body,
 }
 
 .btn-tactical-danger:hover:not(:disabled) {
-  background-color: var(--accent-danger);
-  color: var(--ink-primary);
-  border-color: var(--accent-danger);
+  background-color: rgba(229, 83, 101, 0.14);
+  color: var(--accent-danger);
+  border-color: rgba(229, 83, 101, 0.45);
 }
 
 /* --------------------------------------------------------------------------
-   Expanding Corner Brackets [ ] Interactive Surface
+   Sleek Interactive Card Surface (Smooth Radius + Subtle Hover Elevation)
    -------------------------------------------------------------------------- */
 .bracket-card {
   position: relative;
   background-color: var(--surface-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-surface);
   transition:
     background-color var(--dur-fast) var(--ease-tactical),
     border-color var(--dur-fast) var(--ease-tactical),
+    box-shadow var(--dur-fast) var(--ease-tactical),
+    transform var(--dur-fast) var(--ease-tactical),
     color var(--dur-fast) var(--ease-tactical);
-}
-
-.bracket-card::before,
-.bracket-card::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  pointer-events: none;
-  opacity: 0;
-  transition:
-    opacity var(--dur-fast) var(--ease-tactical),
-    transform var(--dur-fast) var(--ease-tactical);
-}
-
-.bracket-card::before {
-  top: -1px;
-  left: -1px;
-  border-top: 2px solid var(--accent-acid);
-  border-left: 2px solid var(--accent-acid);
-  transform: translate(4px, 4px);
-}
-
-.bracket-card::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 2px solid var(--accent-acid);
-  border-right: 2px solid var(--accent-acid);
-  transform: translate(-4px, -4px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .bracket-card:hover,
 .bracket-card:focus-within {
-  border-color: var(--hairline-strong);
+  border-color: rgba(var(--accent-hazard-rgb), 0.32);
   background-color: var(--surface-elevated);
+  box-shadow: var(--shadow-hover);
 }
 
-.bracket-card:hover::before,
-.bracket-card:hover::after,
-.bracket-card:focus-within::before,
-.bracket-card:focus-within::after {
-  opacity: 1;
-  transform: translate(0, 0);
+button.bracket-card:hover {
+  transform: translateY(-1px);
+}
+
+button.bracket-card:active {
+  transform: translateY(0) scale(0.994);
 }
 
 /* --------------------------------------------------------------------------
-   Diegetic Structural Motifs (Hazard Strip, Hero Frame, HUD Strip)
+   Sleek Surface Panels & Subtle Accents
    -------------------------------------------------------------------------- */
-.endfield-hero-frame {
+.sleek-panel {
   position: relative;
   background-color: var(--surface-panel);
-  border: 1px solid var(--hairline-strong);
-  clip-path: var(--clip-chamfer-lg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-surface);
+}
+
+.endfield-hero-frame {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    var(--surface-elevated) 0%,
+    var(--surface-panel) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-surface);
+  overflow: hidden;
 }
 
 .endfield-hero-frame::before {
@@ -280,26 +408,13 @@ body,
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 1px;
   background: linear-gradient(
     90deg,
-    var(--accent-hazard) 0%,
-    var(--accent-hazard) 36%,
-    var(--accent-acid) 36%,
-    var(--accent-acid) 48%,
-    transparent 48%
-  );
-}
-
-.hazard-strip {
-  height: 6px;
-  width: 100%;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--accent-hazard),
-    var(--accent-hazard) 7px,
-    var(--surface-base) 7px,
-    var(--surface-base) 14px
+    transparent 0%,
+    rgba(var(--accent-hazard-rgb), 0.55) 28%,
+    rgba(var(--accent-signal-rgb), 0.35) 65%,
+    transparent 100%
   );
 }
 
@@ -307,34 +422,37 @@ body,
   display: inline-block;
   width: 6px;
   height: 6px;
+  border-radius: 9999px;
   background-color: var(--accent-acid);
-  animation: pulseTactical 1.6s var(--ease-tactical) infinite;
+  animation: pulseTactical 2.2s ease-in-out infinite;
 }
 
 .stepped-bar-seg {
   display: inline-block;
-  width: 4px;
-  height: 12px;
-  background-color: var(--accent-acid);
-  animation: steppedSegment 850ms steps(2, end) infinite;
+  width: 3px;
+  height: 11px;
+  border-radius: 9999px;
+  background-color: var(--accent-hazard);
+  animation: steppedSegment 900ms ease-in-out infinite;
 }
 
 /* --------------------------------------------------------------------------
-   Inputs & Form Controls (Zero Radius, Crisp Accent Focus)
+   Inputs & Form Controls (Smooth Radius, Subtle Focus Ring)
    -------------------------------------------------------------------------- */
 .tactical-field {
   width: 100%;
   background-color: var(--surface-inset);
   color: var(--ink-primary);
   border: 1px solid var(--hairline-default);
-  border-radius: var(--radius-sharp);
-  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
   font-family: var(--font-body);
   font-size: 0.875rem;
   outline: none;
   transition:
-    border-color var(--dur-instant) var(--ease-tactical),
-    background-color var(--dur-instant) var(--ease-tactical);
+    border-color var(--dur-fast) var(--ease-tactical),
+    box-shadow var(--dur-fast) var(--ease-tactical),
+    background-color var(--dur-fast) var(--ease-tactical);
 }
 
 .tactical-field::placeholder {
@@ -342,24 +460,78 @@ body,
 }
 
 .tactical-field:focus {
-  border-color: var(--accent-hazard);
-  background-color: #0C0E13;
-  box-shadow: inset 2px 0 0 var(--accent-acid);
+  border-color: rgba(var(--accent-hazard-rgb), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--accent-hazard-rgb), 0.12);
 }
 
 .tactical-field:disabled {
-  opacity: 0.6;
+  opacity: 0.65;
   cursor: not-allowed;
+}
+
+select.tactical-field option {
+  background-color: var(--surface-panel-solid);
+  color: var(--ink-primary);
+}
+
+/* Sleek Range Slider (Window Opacity Selector) */
+.tactical-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--surface-inset-solid);
+  border: 1px solid var(--hairline-default);
+  outline: none;
+  cursor: pointer;
+}
+
+.tactical-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-hazard);
+  border: 2px solid var(--surface-panel-solid);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform var(--dur-instant) var(--ease-tactical);
+}
+
+.tactical-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.tactical-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent-hazard);
+  border: 2px solid var(--surface-panel-solid);
+  cursor: pointer;
+}
+
+.tactical-range:focus-visible {
+  outline: 2px solid rgba(var(--accent-hazard-rgb), 0.6);
+  outline-offset: 3px;
 }
 
 .compose-dock {
   background-color: var(--surface-inset);
-  border: 1px solid var(--hairline-strong);
-  transition: border-color var(--dur-instant) var(--ease-tactical);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--dur-fast) var(--ease-tactical),
+    box-shadow var(--dur-fast) var(--ease-tactical);
 }
 
 .compose-dock:focus-within {
-  border-color: var(--accent-hazard);
+  border-color: rgba(var(--accent-hazard-rgb), 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--accent-hazard-rgb), 0.1);
 }
 
 /* --------------------------------------------------------------------------
@@ -368,13 +540,17 @@ body,
 .msg-frame {
   position: relative;
   background-color: var(--surface-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-tactical);
 }
 
 .msg-frame-user {
   background-color: var(--surface-elevated);
-  border-color: rgba(245, 224, 39, 0.28);
+  border-color: rgba(var(--accent-hazard-rgb), 0.24);
 }
 
 .msg-frame-assistant {
@@ -388,7 +564,7 @@ body,
   line-height: 1.65;
   color: var(--ink-primary);
   word-break: break-word;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.004em;
 }
 
 .chat-prose p {
@@ -401,7 +577,7 @@ body,
 .chat-prose h2,
 .chat-prose h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-primary);
   margin: 0.85rem 0 0.4rem 0;
 }
@@ -411,7 +587,7 @@ body,
   padding: 0;
 }
 .chat-prose ul {
-  list-style-type: square;
+  list-style-type: disc;
 }
 .chat-prose ol {
   list-style-type: decimal;
@@ -420,20 +596,22 @@ body,
   margin-bottom: 0.25rem;
 }
 .chat-prose strong {
-  color: #FFFFFF;
+  color: var(--ink-primary);
   font-weight: 600;
 }
 .chat-prose code {
   font-family: var(--font-mono);
   background-color: var(--surface-inset);
-  color: var(--accent-acid);
-  border: 1px solid var(--hairline-default);
+  color: var(--accent-signal);
+  border: 1px solid var(--hairline-subtle);
+  border-radius: 5px;
   padding: 0.1rem 0.35rem;
   font-size: 0.82rem;
 }
 .chat-prose pre {
-  background-color: #07080A;
-  border: 1px solid var(--hairline-strong);
+  background-color: var(--surface-inset);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-sm);
   padding: 0.9rem 1rem;
   overflow-x: auto;
   margin: 0.75rem 0;
@@ -459,28 +637,28 @@ body,
 }
 .chat-prose th {
   background-color: var(--surface-inset);
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  color: var(--accent-hazard);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
 }
 
 /* --------------------------------------------------------------------------
-   Custom Sharp Scrollbar
+   Subtle Rounded Scrollbar
    -------------------------------------------------------------------------- */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--surface-base);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(245, 245, 242, 0.22);
+  background: var(--hairline-default);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-hazard);
+  background: var(--hairline-strong);
 }
 
 /* --------------------------------------------------------------------------
@@ -490,11 +668,15 @@ body,
   .reveal-down,
   .reveal-right,
   .hud-pulse-dot,
-  .stepped-bar-seg {
+  .stepped-bar-seg,
+  .glitch-sweep-bar,
+  .touch-pulse-ring {
     animation: none !important;
     opacity: 1 !important;
-    clip-path: none !important;
     transform: none !important;
+  }
+  .glitch-sweep-bar {
+    display: none !important;
   }
   *,
   *::before,

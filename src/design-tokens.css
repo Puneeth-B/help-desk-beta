@@ -1,72 +1,71 @@
 /* ==========================================================================
-   ENDFIELD × MARATHON — CENTRALIZED DESIGN TOKENS
-   Dark Tactical Base (#0D0E11) | Hazard Yellow (#F5E027) | Acid Lime (#CCFF00)
+   SLEEK TACTICAL — SUBTLE DESIGN TOKENS
+   Refined smooth geometry, calm contrast, and live theme customization
    ========================================================================== */
 
 :root {
-  /* Surfaces (Matte Industrial Dark Tactical) */
-  --surface-base: #0D0E11;
-  --surface-panel: #15171C;
-  --surface-elevated: #1C1F26;
-  --surface-inset: #090A0D;
-  --surface-rail: #101217;
+  /* Surfaces */
+  --surface-base: #0D0F13;
+  --surface-panel-solid: #14171D;
+  --surface-rail-solid: #101218;
+  --surface-inset-solid: #0B0D11;
+  --window-opacity: 0.90;
+  --surface-panel: rgba(20, 23, 29, 0.90);
+  --surface-elevated: rgba(28, 32, 40, 0.94);
+  --surface-inset: rgba(11, 13, 17, 0.92);
+  --surface-rail: rgba(16, 18, 24, 0.92);
 
   /* Ink & Hierarchy */
-  --ink-primary: #F5F5F2;
-  --ink-secondary: #B8BDC7;
-  --ink-muted: #7C8494;
-  --ink-inverse: #0D0E11;
+  --ink-primary: #F2F4F7;
+  --ink-secondary: #A9B1BE;
+  --ink-muted: #737C8C;
+  --ink-inverse: #0D0F13;
+  --ink-on-accent: #0D0F13;
+  --ink-on-secondary: #0D0F13;
 
-  /* Hairlines & Swiss Grid Borders */
-  --hairline-subtle: rgba(245, 245, 242, 0.08);
-  --hairline-default: rgba(245, 245, 242, 0.14);
-  --hairline-strong: rgba(245, 245, 242, 0.28);
-  --grid-line: rgba(245, 245, 242, 0.032);
-  --grid-dot: rgba(245, 224, 39, 0.14);
+  /* Soft Hairlines & Grid Lines */
+  --hairline-subtle: rgba(242, 244, 247, 0.06);
+  --hairline-default: rgba(242, 244, 247, 0.11);
+  --hairline-strong: rgba(242, 244, 247, 0.19);
+  --grid-line: rgba(242, 244, 247, 0.025);
+  --grid-dot: rgba(238, 212, 74, 0.14);
 
-  /* High-Contrast Accents (10% Budget) */
-  --accent-hazard: #F5E027;        /* Endfield Tactical Yellow */
-  --accent-acid: #CCFF00;          /* Marathon Acid Lime */
-  --accent-signal: #00F0FF;        /* Secondary Cyber-Telemetry Cyan */
-  --accent-alert: #FF4D00;         /* Safety Orange / Overdue Alert */
-  --accent-danger: #FF2E4C;        /* Critical Destructive Red */
+  /* Soft Elevation */
+  --shadow-surface: 0 1px 2px rgba(0, 0, 0, 0.22), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 4px 16px -6px rgba(0, 0, 0, 0.5);
 
-  /* Typography */
-  --font-display: 'Chakra Petch', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
+  /* Dynamic Accents */
+  --accent-hazard: #EED44A;
+  --accent-acid: #A8E05F;
+  --accent-signal: #52D1E6;
+  --accent-hazard-rgb: 238, 212, 74;
+  --accent-acid-rgb: 168, 224, 95;
+  --accent-signal-rgb: 82, 209, 230;
+  --accent-alert: #E87D3E;
+  --accent-danger: #E55365;
+
+  /* Reactive Pointer Coordinates (updated via rAF) */
+  --pointer-x: 50vw;
+  --pointer-y: 35vh;
+
+  /* Refined Typography Stack */
+  --font-scifi: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Sharp & Chamfered Geometry */
-  --radius-sharp: 0px;
-  --radius-micro: 2px;
-  --clip-chamfer-sm: polygon(
-    0 0,
-    calc(100% - 8px) 0,
-    100% 8px,
-    100% 100%,
-    8px 100%,
-    0 calc(100% - 8px)
-  );
-  --clip-chamfer-md: polygon(
-    0 0,
-    calc(100% - 14px) 0,
-    100% 14px,
-    100% 100%,
-    0 100%
-  );
-  --clip-chamfer-lg: polygon(
-    0 0,
-    calc(100% - 24px) 0,
-    100% 24px,
-    100% 100%,
-    14px 100%,
-    0 calc(100% - 14px)
-  );
+  /* Smooth Modern Geometry Scale */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-sharp: 8px;
+  --radius-micro: 6px;
 
-  /* Mechanical Motion Physics */
-  --ease-tactical: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-instant: 120ms;
-  --dur-fast: 180ms;
+  /* Smooth, Fluid Motion Physics */
+  --ease-tactical: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-instant: 140ms;
+  --dur-fast: 200ms;
   --dur-medium: 280ms;
-  --dur-reveal: 320ms;
+  --dur-reveal: 340ms;
 }

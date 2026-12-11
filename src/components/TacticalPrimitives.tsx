@@ -1,6 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
-
-const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/:-";
+import React from "react";
 
 interface ScrambleLabelProps {
   text: string;
@@ -8,103 +6,34 @@ interface ScrambleLabelProps {
 }
 
 /**
- * Lightweight uppercase text-decode hover micro-interaction.
- * Respects prefers-reduced-motion automatically.
+ * Clean, subtle navigation label (replaces aggressive glitchy text scrambling).
  */
 export const ScrambleLabel: React.FC<ScrambleLabelProps> = ({ text, className }) => {
-  const [display, setDisplay] = useState(text);
-  const frameRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    setDisplay(text);
-    return () => {
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-      }
-    };
-  }, [text]);
-
-  const triggerScramble = () => {
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    if (frameRef.current !== null) {
-      cancelAnimationFrame(frameRef.current);
-    }
-
-    let step = 0;
-    const totalSteps = Math.max(text.length * 1.4, 10);
-
-    const tick = () => {
-      step += 0.85;
-      const revealed = Math.floor((step / totalSteps) * text.length);
-      let next = "";
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (ch === " " || i < revealed) {
-          next += ch;
-        } else {
-          next += SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)];
-        }
-      }
-      setDisplay(next);
-      if (step < totalSteps) {
-        frameRef.current = requestAnimationFrame(tick);
-      } else {
-        setDisplay(text);
-        frameRef.current = null;
-      }
-    };
-
-    frameRef.current = requestAnimationFrame(tick);
-  };
-
-  return (
-    <span onMouseEnter={triggerScramble} className={className}>
-      {display}
-    </span>
-  );
+  return <span className={className}>{text}</span>;
 };
 
 /**
- * Subtle diegetic Swiss-grid corner registration crosshairs (+).
+ * Kept as a quiet no-op primitive so layout wrappers stay clean and sleek
+ * without visual corner clutter.
  */
-export const CornerCrosshairs: React.FC<{ className?: string }> = ({ className = "" }) => (
-  <div className={`pointer-events-none select-none ${className}`} aria-hidden="true">
-    <span className="absolute -top-[7px] -left-[5px] font-mono text-[10px] leading-none text-[#F5F5F2]/35">
-      +
-    </span>
-    <span className="absolute -top-[7px] -right-[5px] font-mono text-[10px] leading-none text-[#F5F5F2]/35">
-      +
-    </span>
-    <span className="absolute -bottom-[7px] -left-[5px] font-mono text-[10px] leading-none text-[#F5F5F2]/35">
-      +
-    </span>
-    <span className="absolute -bottom-[7px] -right-[5px] font-mono text-[10px] leading-none text-[#F5F5F2]/35">
-      +
-    </span>
-  </div>
-);
+export const CornerCrosshairs: React.FC<{ className?: string }> = () => null;
 
 /**
- * Mechanical stepped/segmented tactical loader (replaces generic spinners).
+ * Refined minimal loading equalizer indicator.
  */
 export const SteppedLoader: React.FC<{ label?: string; compact?: boolean }> = ({
   label,
   compact = false,
 }) => (
-  <span className="inline-flex items-center gap-2 font-tech text-[0.7rem] text-[#CCFF00]">
+  <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
     <span className="inline-flex items-center gap-[3px]" aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((idx) => (
+      {[0, 1, 2, 3].map((idx) => (
         <span
           key={idx}
           className="stepped-bar-seg"
           style={{
-            height: compact ? "9px" : "12px",
-            animationDelay: `${idx * 110}ms`,
+            height: compact ? "8px" : "10px",
+            animationDelay: `${idx * 120}ms`,
           }}
         />
       ))}
@@ -114,25 +43,14 @@ export const SteppedLoader: React.FC<{ label?: string; compact?: boolean }> = ({
 );
 
 /**
- * Thin Swiss coordinate ruler strip with technical tick marks.
+ * Subtle quiet header metadata divider.
  */
 export const CoordinateRuler: React.FC<{ codeLeft?: string; codeRight?: string }> = ({
-  codeLeft = "X:000",
-  codeRight = "Y:1440",
+  codeLeft,
+  codeRight,
 }) => (
-  <div
-    className="flex items-center justify-between gap-3 py-1 border-b border-[rgba(245,245,242,0.08)] select-none"
-    aria-hidden="true"
-  >
-    <span className="font-tech text-[0.62rem] text-[#7C8494]">{codeLeft}</span>
-    <div className="flex-1 flex items-center justify-between overflow-hidden h-2 opacity-40">
-      {Array.from({ length: 24 }).map((_, i) => (
-        <span
-          key={i}
-          className={`w-px bg-[#F5F5F2] ${i % 6 === 0 ? "h-2 bg-[#F5E027]" : "h-1"}`}
-        />
-      ))}
-    </div>
-    <span className="font-tech text-[0.62rem] text-[#7C8494]">{codeRight}</span>
+  <div className="flex items-center justify-between gap-3 py-1.5 text-[0.72rem] text-[var(--ink-muted)] select-none">
+    <span className="truncate">{codeLeft}</span>
+    <span className="font-mono text-[0.68rem] tabular-data shrink-0">{codeRight}</span>
   </div>
 );

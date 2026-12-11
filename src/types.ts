@@ -1,4 +1,20 @@
-export type ActivePage = "ai" | "deadlines" | "community";
+export type ActivePage = "home" | "ai" | "deadlines" | "community";
+
+export type BackgroundPatternId =
+  | "classic-grid"
+  | "endfield-topo"
+  | "marathon-isometric"
+  | "radar-polar"
+  | "circuit-traces"
+  | "clean-matte";
+
+export type BackgroundIntensity = "low" | "med" | "high";
+
+export type FontProfileId =
+  | "endfield-neo"
+  | "marathon-swiss"
+  | "cyber-vector"
+  | "terminal-mono";
 
 export interface UserProfile {
   name: string;
@@ -52,4 +68,39 @@ export interface AppMeta {
   channels: string[];
   institute: string;
   semester: string;
+}
+
+export interface ThemePreset {
+  id: string;
+  name: string;
+  tag: string;
+  mode: "dark" | "light";
+  surfaceBase: string;
+  surfacePanel: string;
+  surfaceElevated: string;
+  surfaceInset: string;
+  surfaceRail: string;
+  accentPrimary: string;
+  accentSecondary: string;
+  accentSignal: string;
+}
+
+export interface ThemeConfig {
+  presetId: string;
+  mode: "dark" | "light";
+  surfaceBase: string;
+  surfacePanel: string;
+  surfaceElevated: string;
+  surfaceInset: string;
+  surfaceRail: string;
+  accentPrimary: string;
+  accentSecondary: string;
+  accentSignal: string;
+  customCursor: boolean;
+  glitchEffects: boolean;
+  backgroundPattern: BackgroundPatternId;
+  backgroundIntensity: BackgroundIntensity;
+  fontProfile: FontProfileId;
+  windowOpacity: number;
+  parallaxEnabled: boolean;
 }
